@@ -1,24 +1,24 @@
 import {
+  BuildpackLambdaPackaging,
   HttpApiGateway,
   HttpApiIntegration,
   LambdaFunction,
   MongoDbAtlasCluster,
-  StacktapeLambdaBuildpackPackaging,
-  defineConfig
+  defineConfig,
 } from 'stacktape';
 
 export default defineConfig(() => {
   const mainApiGateway = new HttpApiGateway({
     cors: {
-      enabled: true
-    }
+      enabled: true,
+    },
   });
   const mongoDbCluster = new MongoDbAtlasCluster({
-    clusterTier: 'M2'
+    clusterTier: 'M2',
   });
   const savePost = new LambdaFunction({
-    packaging: new StacktapeLambdaBuildpackPackaging({
-      entryfilePath: './src/lambdas/save-post.py'
+    packaging: new BuildpackLambdaPackaging({
+      entryfilePath: './src/lambdas/save-post.py',
     }),
     memory: 512,
     connectTo: [mongoDbCluster],
@@ -27,13 +27,13 @@ export default defineConfig(() => {
       new HttpApiIntegration({
         httpApiGatewayName: 'mainApiGateway',
         path: '/posts',
-        method: 'POST'
-      })
-    ]
+        method: 'POST',
+      }),
+    ],
   });
   const getPosts = new LambdaFunction({
-    packaging: new StacktapeLambdaBuildpackPackaging({
-      entryfilePath: './src/lambdas/get-posts.py'
+    packaging: new BuildpackLambdaPackaging({
+      entryfilePath: './src/lambdas/get-posts.py',
     }),
     memory: 512,
     connectTo: [mongoDbCluster],
@@ -42,9 +42,9 @@ export default defineConfig(() => {
       new HttpApiIntegration({
         httpApiGatewayName: 'mainApiGateway',
         path: '/posts',
-        method: 'GET'
-      })
-    ]
+        method: 'GET',
+      }),
+    ],
   });
 
   return {
@@ -53,8 +53,8 @@ export default defineConfig(() => {
       mongoDbAtlas: {
         publicKey: '<<your-mongodb-public-key>>',
         privateKey: '<<your-mongodb-private-key>>',
-        organizationId: '<<your-mongodb-organization-id>>'
-      }
-    }
+        organizationId: '<<your-mongodb-organization-id>>',
+      },
+    },
   };
 });
